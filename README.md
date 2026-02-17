@@ -21,26 +21,20 @@ This simulator covers what happens **inside the bank's infrastructure** — the 
 
 5 components. 3 already exist, 2 are new builds in this repo.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     MONITORING DASHBOARD (NEW)                   │
-│              (real-time transaction flow visualization)           │
-└─────────────────────┬───────────────────────────────────────────┘
-                      │ WebSocket
-                      │
-┌─────────────┐  ISO  ┌──────────────┐  ISO  ┌──────────────────┐
-│ ATM         │ 8583  │              │ 8583  │ ATM SERVER       │
-│ SIMULATOR   │──────▶│   PAYMENT    │──────▶│ (Issuer Bank)    │
-│ (terminal)  │◀──────│   SWITCH     │◀──────│                  │
-│             │       │   (NEW)      │       │                  │
-│  [EXISTS]   │       │              │       │  [EXISTS]        │
-└─────────────┘       │              │       └──────────────────┘
-                      │              │
-                      │              │◀─────▶┌──────────────────┐
-                      │              │       │ HSM SIMULATOR    │
-                      └──────────────┘       │                  │
-                                             │  [EXISTS]        │
-                                             └──────────────────┘
+```mermaid
+graph TD
+    ATM["ATM SIMULATOR<br/>(terminal)<br/><i>EXISTS</i>"]
+    SWITCH["PAYMENT SWITCH<br/><b>NEW</b>"]
+    ATM_SERVER["ATM SERVER<br/>(Issuer Bank)<br/><i>EXISTS</i>"]
+    HSM["HSM SIMULATOR<br/><i>EXISTS</i>"]
+    DASHBOARD["MONITORING DASHBOARD<br/>(real-time transaction flow visualization)<br/><b>NEW</b>"]
+
+    ATM -- "ISO 8583" --> SWITCH
+    SWITCH -- "ISO 8583" --> ATM
+    SWITCH -- "ISO 8583" --> ATM_SERVER
+    ATM_SERVER -- "ISO 8583" --> SWITCH
+    SWITCH <-- "REST API" --> HSM
+    SWITCH -- "WebSocket" --> DASHBOARD
 ```
 
 ### Components
